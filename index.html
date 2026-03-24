@@ -1,0 +1,104 @@
+<
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Matrix do Amor</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// texto que vai cair
+const text = "eu te amo<3";
+const fontSize = 20;
+const columns = Math.floor(canvas.width / fontSize);
+
+// posição inicial de cada coluna
+const drops = [];
+for (let i = 0; i < columns; i++) {
+  drops[i] = Math.random() * canvas.height;
+}
+
+// NOVO: textos de clique
+let clickTexts = [];
+
+function draw() {
+  // fundo com leve transparência (efeito rastro)
+  ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ff4da6"; // rosa
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const x = i * fontSize;
+    const y = drops[i];
+
+    ctx.fillText(text, x, y);
+
+    // movimento pra baixo
+    drops[i] += fontSize;
+
+    // reset aleatório quando sai da tela
+    if (drops[i] > canvas.height && Math.random() > 0.95) {
+      drops[i] = 0;
+    }
+  }
+
+  // NOVO: desenhar "my love"
+  ctx.fillStyle = "white";
+  ctx.font = "28px Arial";
+
+  for (let i = clickTexts.length - 1; i >= 0; i--) {
+    const t = clickTexts[i];
+
+    ctx.fillText("my love", t.x, t.y);
+
+    t.y -= 1; // sobe levemente
+    t.life--;
+
+    if (t.life <= 0) {
+      clickTexts.splice(i, 1);
+    }
+  }
+}
+
+// loop infinito
+setInterval(draw, 50);
+
+// NOVO: clique cria "my love"
+canvas.addEventListener("click", (e) => {
+  clickTexts.push({
+    x: e.clientX,
+    y: e.clientY,
+    life: 100
+  });
+});
+
+// ajustar tamanho ao redimensionar
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
